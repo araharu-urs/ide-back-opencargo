@@ -1,0 +1,54 @@
+<?php
+
+use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\ChatController;
+use App\Http\Controllers\PasswordResetController;
+use App\Http\Controllers\UserController;
+use App\Http\Controllers\RolesController;
+use App\Http\Controllers\ViajeController;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+
+/*
+|--------------------------------------------------------------------------
+| API Routes
+|--------------------------------------------------------------------------
+|
+| Here is where you can register API routes for your application. These
+| routes are loaded by the RouteServiceProvider and all of them will
+| be assigned to the "api" middleware group. Make something great!
+|
+*/
+
+Route::prefix('v1')->group(function () {
+    Route::prefix('auth')->group(function () {
+        Route::post('register', [AuthController::class, 'register']);
+        Route::post('login', [AuthController::class, 'login']);
+    });
+    Route::prefix('password')->group(function () {
+        Route::post('email', [PasswordResetController::class, 'sendResetLinkEmail']);
+        Route::post('reset', [PasswordResetController::class, 'reset']);
+    });
+    Route::prefix('users')->group(function () {
+        Route::get('all', [UserController::class, 'index']);
+    });
+    Route::prefix('roles')->group(function () {
+        Route::get('all', [RolesController::class, 'index']);
+    });
+    Route::prefix('viajes')->group(function () {
+        Route::get('/all', [ViajeController::class, 'index']);
+        Route::get('/{viajeId}/detalle', [ViajeController::class, 'getViajeDetalle']);
+        Route::get('/user/{userId}', [ViajeController::class, 'getByUser']);
+        Route::post('/crear', [ViajeController::class, 'store']);
+        Route::get('/{viajeId}/ofertas', [ViajeController::class, 'getOfertasByViaje']);
+        Route::get('/ofertas/{ofertaId}/detalle', [ViajeController::class, 'getOfertaDetalle']);
+    });
+
+    Route::prefix('chats')->group(function () {
+        Route::post('/create', [ChatController::class, 'createChat']); // ✅ Crear un nuevo chat
+        Route::get('/{userId}', [ChatController::class, 'getUserChats']); // ✅ Obtener los chats de un usuario
+        Route::get('/messages/{chatId}', [ChatController::class, 'getChatMessages']); // ✅ Obtener los mensajes de un chat
+        Route::post('/send-message', [ChatController::class, 'sendMessage']); // ✅ Enviar un mensaje (texto o imagen)
+    });
+    Route::middleware('auth:sanctum')->group(function () {});
+});
